@@ -1,0 +1,17 @@
+GPT-1500 / SO-TAD_UAV / VisDrone COMPARISON AUDIT
+==========================================================================================
+GPT core pair samples: 1500
+GPT core A/B vehicle tracks: 3000
+GPT all valid vehicle tracks: 17424
+SO-TAD nearest-pair proxies: 1753
+SO-TAD closing-pair proxies: 1753
+SO-TAD positives without valid proxy pair: 570
+VisDrone valid vehicle tracks: 33914
+
+1) GPT vs SO-TAD compares GPT core A/B pair to SO-TAD proxy pairs.
+2) GPT vs VisDrone compares ALL valid generated vehicles, including background traffic.
+3) GPT A/B-only vehicle statistics are also saved for backward comparison with the old 300-sample experiment.
+4) All cross-dataset metrics are recomputed from common cx,cy,w,h only.
+5) Stored feature[5] is not directly compared because SO-TAD and VisDrone use different aspect preprocessing.
+6) Stored motion channels 6..10 are not directly compared.
+7) SO-TAD pair selections are proxies, not ground-truth accident-pair IDs.

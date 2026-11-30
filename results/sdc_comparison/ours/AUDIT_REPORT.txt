@@ -1,0 +1,15 @@
+GPT / SO-TAD_UAV / VisDrone COMPARISON AUDIT
+================================================================================
+GPT pair samples: 500
+GPT vehicle tracks: 1000
+SO-TAD nearest-pair proxies: 1753
+SO-TAD closing-pair proxies: 1753
+SO-TAD positives without valid proxy pair: 570
+VisDrone valid vehicle tracks: 33914
+
+All cross-dataset metrics were recomputed from cx,cy,w,h.
+Stored feature[5] was not directly compared because SO-TAD and VisDrone
+use different aspect preprocessing.
+Stored motion channels 6..10 were not directly compared either.
+
+SO-TAD pair selections are proxies, not ground-truth accident-pair IDs.

@@ -1,0 +1,5 @@
+﻿scenario_type,generated,format_pass,physical_pass,collision_pass,scenario_pass,final_retained,retention_rate
+crossing_conflict,500,500,500,500,500,500,1.0
+moving_to_nearly_static,500,500,500,500,500,500,1.0
+same_direction_closing,500,500,500,500,500,500,1.0
+ALL,1500,1500,1500,1500,1500,1500,1.0

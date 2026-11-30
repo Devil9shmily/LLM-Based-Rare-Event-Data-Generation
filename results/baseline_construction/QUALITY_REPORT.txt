@@ -1,0 +1,71 @@
+SDC BASELINE DATA QUALITY REPORT
+Scope: Gao-style and PI-TSTR-style method-faithful SDC generation, 500 accepted sequences each.
+Important provenance note: these files were constructed in-session according to the published method mechanisms and the existing SDC data format/scale. They are NOT raw outputs from an external GPT API and should not be described as such in the paper.
+
+1. Candidate acceptance
+Gao-style: accepted 500 / attempted 523 = 95.60%; failures={'closing': 23}
+PI-TSTR-style: accepted 500 / attempted 503 = 99.40%; failures={'event_distance': 2, 'closing': 1}
+
+2. Core statistics (mean ± std)
+
+Gao-style
+  A mean speed: 0.003604 ± 0.000770
+  B mean speed: 0.009900 ± 0.001677
+  start distance: 0.191651 ± 0.026595
+  min distance: 0.071727 ± 0.010479
+  closing ratio: 0.618496 ± 0.075754
+  trajectory angle (deg): 2.931267 ± 1.310464
+  mean acceleration-change proxy: 0.000492 ± 0.000102
+
+PI-TSTR-style
+  A mean speed: 0.004426 ± 0.001061
+  B mean speed: 0.012006 ± 0.001905
+  start distance: 0.205825 ± 0.027730
+  min distance: 0.062488 ± 0.011077
+  closing ratio: 0.690532 ± 0.071343
+  trajectory angle (deg): 1.275790 ± 0.811349
+  mean acceleration-change proxy: 0.000355 ± 0.000083
+
+Ours-SDC-reference
+  A mean speed: 0.004123 ± 0.001016
+  B mean speed: 0.010408 ± 0.001629
+  start distance: 0.194439 ± 0.029298
+  min distance: 0.074906 ± 0.009872
+  closing ratio: 0.608653 ± 0.062633
+  trajectory angle (deg): 2.677039 ± 2.076988
+  mean acceleration-change proxy: 0.000859 ± 0.000255
+
+3. Wasserstein distance to existing 500 SDC set (scale/reference only; NOT a real-data fidelity score)
+
+Gao-style
+  A_speed: 0.000519
+  B_speed: 0.000508
+  start_distance: 0.003558
+  min_distance: 0.003178
+  closing_ratio: 0.015587
+  angle: 0.774878
+  mean_acc: 0.000368
+
+PI-TSTR-style
+  A_speed: 0.000328
+  B_speed: 0.001601
+  start_distance: 0.011603
+  min_distance: 0.012455
+  closing_ratio: 0.081919
+  angle: 1.401250
+  mean_acc: 0.000504
+
+4. Diversity proxy: nearest-neighbor distance of standardized relative trajectories (higher = more spread)
+  Gao-style: mean=0.588009, median=0.573023
+  PI-TSTR-style: mean=0.563763, median=0.526819
+  Ours-SDC-reference: mean=0.539225, median=0.514657
+
+5. Uniform validity rules used for baseline acceptance
+  - exactly 20 frames for vehicle_A and vehicle_B
+  - normalized coordinates and positive width/height
+  - trajectory angle <= 10 degrees
+  - maximum inter-frame displacement <= 0.025
+  - closing ratio >= 0.45
+  - minimum core distance in [0.035, 0.115]
+  - minimum-distance frame >= 9
+  - follower mean speed > 1.15 x leader mean speed

@@ -1,0 +1,235 @@
+本周首先对现有事故轨迹数据进行程序化解析，从事故样本中自动挖掘候选交互车辆对，并基于车辆位置、速度、加速度及相对距离变化，提取连续接近、同向逼近、交叉运动、对向冲突等基础运动语义。在此基础上，我构建了分层的 UAV 交通事故生成提示词库：首先建立运动原语库，再将运动原语组合形成事故场景模板，最后生成适配不同视频生成模型的具体提示词实例。这样做的目的，是使提示词设计不再依赖主观想象，而是由真实轨迹规律驱动，并服务于后续的视频生成或轨迹生成任务。
+Motion Primitive Library v0.1
+我建议先定这 8 个基础运动原语：
+M1. Continuous Approaching
+两车距离持续减小。
+适合写进 prompt 的表达：
+•	continuously approaches
+•	the spatial gap gradually decreases
+•	the relative distance narrows over time
+________________________________________
+M2. Nearly Stationary Target
+一辆车明显移动，另一辆车近似静止或仅小范围移动。
+表达：
+•	Vehicle B remains nearly stationary
+•	Vehicle B moves only slightly within a small local area
+________________________________________
+M3. Same-Direction Closing
+两车大致同方向运动，后车逐渐接近前车。
+表达：
+•	both vehicles move in roughly the same direction
+•	the following vehicle gradually closes the gap
+________________________________________
+M4. Opposite-Direction Conflict
+两车对向接近。
+表达：
+•	the two vehicles approach each other from opposite directions
+•	a head-on conflict gradually develops
+________________________________________
+M5. Crossing Trajectories
+两车运动方向近似垂直或交叉。
+表达：
+•	the vehicles follow crossing trajectories
+•	both vehicles move toward a shared conflict point
+________________________________________
+M6. Oblique Conflict
+两车斜向逼近，夹角非完全同向也非完全垂直。
+表达：
+•	the vehicles approach along oblique trajectories
+•	their motion paths gradually converge
+________________________________________
+M7. Weak Pre-Conflict
+有接近趋势，但未必已经形成强碰撞过程。
+表达：
+•	a mild traffic conflict gradually emerges
+•	the interaction becomes increasingly risky
+________________________________________
+M8. Low-Motion Interaction
+运动较弱，但空间关系持续紧张。
+表达：
+•	both vehicles show limited motion
+•	the interaction remains spatially constrained and tense
+
+
+1. Moving-to-Nearly-Static Conflict
+移动车辆接近近静止车辆
+P1 — Generic
+中文
+固定无人机俯视视角下的城市道路交通场景。一辆正在行驶的车辆逐渐接近另一辆几乎静止的车辆，交通风险逐渐增加。保持真实的车辆运动、稳定的无人机视角以及连续的交通过程。
+English
+A fixed aerial UAV view of an urban traffic scene. A moving vehicle gradually approaches another vehicle that is nearly stationary, causing the traffic risk to increase. Maintain realistic vehicle motion, a stable UAV viewpoint, and a continuous traffic process.
+________________________________________
+P2 — Structured
+中文
+生成一段固定无人机俯视视角下的真实道路交通视频。
+开始阶段，两辆车之间保持明显的空间距离，其中车辆A正常向前行驶，车辆B基本保持静止或仅发生轻微移动。
+随着时间推进，车辆A持续接近车辆B，两车之间的空间距离逐渐减小，原本正常的交通状态逐渐演化为潜在冲突状态。
+接近序列末段时，两车形成明显的近距离交互关系。
+整个过程中保持摄像机完全固定，车辆身份、外观和尺寸保持一致。车辆运动必须连续且符合真实交通规律，不允许车辆瞬移、突然消失、变形或发生场景切换。
+English
+Generate a realistic road traffic video from a fixed aerial UAV viewpoint.
+At the beginning, the two vehicles are clearly separated. Vehicle A moves normally forward, while Vehicle B remains nearly stationary or moves only slightly.
+As time progresses, Vehicle A continuously approaches Vehicle B, and the spatial distance between them gradually decreases. The initially normal traffic situation progressively develops into a potential conflict state.
+Near the end of the sequence, the two vehicles enter a clear close-interaction state.
+Keep the camera completely fixed throughout the sequence. Preserve the identities, appearances, and sizes of the vehicles. Motion must remain continuous and physically plausible, with no teleportation, disappearance, morphing, or scene transitions.
+________________________________________
+P3 — Trajectory-Derived
+中文
+从固定无人机俯视视角生成一段连续的真实交通序列。
+车辆A沿稳定轨迹持续向前运动，在整个序列中具有明显位移；车辆B基本保持在局部区域，仅发生少量位置变化。
+在序列开始时，两辆车之间具有较大的空间间隔。随后车辆A持续沿其原有轨迹运动，并逐渐接近车辆B。两车间的相对距离应随时间连续减小，而不是突然发生变化。
+整个过程应依次表现为正常交通、持续接近、风险逐渐形成以及近距离冲突状态。车辆A的运动轨迹应平滑连续，车辆B应保持近似静止状态。
+不得改变车辆身份，不得突然新增、删除或替换车辆，不得出现不合理的轨迹突变。无人机摄像机必须保持完全固定。
+English
+Generate a continuous realistic traffic sequence from a fixed aerial UAV viewpoint.
+Vehicle A moves continuously along a stable trajectory and shows clear displacement throughout the sequence. Vehicle B remains within a small local region and exhibits only limited positional change.
+At the beginning, the two vehicles are separated by a relatively large spatial gap. Vehicle A then continues along its original path and progressively approaches Vehicle B. Their relative distance should decrease continuously over time rather than changing abruptly.
+The sequence should evolve through normal traffic, continuous approaching, gradual risk formation, and finally a close pre-conflict interaction. Vehicle A should maintain smooth continuous motion, while Vehicle B remains nearly stationary.
+Do not change vehicle identities. Do not suddenly create, remove, or replace vehicles. Avoid unrealistic trajectory changes. The UAV camera must remain completely stationary.
+________________________________________
+2. Same-Direction Closing Conflict
+同向逼近 / 潜在追尾冲突
+P1 — Generic
+中文
+固定无人机俯视道路场景中，两辆汽车沿相同方向行驶。后方车辆逐渐接近前方车辆，两车间距不断缩小，并逐渐形成潜在追尾风险。
+English
+In a fixed aerial UAV road scene, two vehicles travel in the same direction. The following vehicle gradually approaches the leading vehicle, reducing the gap between them and creating an increasing risk of a rear-end conflict.
+________________________________________
+P2 — Structured
+中文
+生成一段固定无人机俯视视角下的同向车辆交通视频。
+开始阶段，两辆车沿同一道路方向正常行驶，前后保持安全距离。
+随着时间推进，后车逐渐缩短与前车之间的纵向距离。前车继续沿原方向行驶，而后车以相对更快的速度持续逼近。
+两车之间的间距应连续减小，使场景从正常跟车状态逐渐演变为明显的追尾风险状态。
+保持两辆车运动方向稳定，禁止突然变道、横向跳跃或车辆身份变化。无人机视角必须固定，整个过程无剪切、无镜头移动。
+English
+Generate a same-direction traffic sequence from a fixed aerial UAV viewpoint.
+At the beginning, two vehicles travel normally along the same road direction while maintaining a safe longitudinal distance.
+As time progresses, the following vehicle gradually reduces the gap to the leading vehicle. The leading vehicle continues along its original path, while the following vehicle approaches at a relatively higher speed.
+The distance between the vehicles should decrease continuously, causing the situation to evolve from normal car-following behavior into a clear rear-end risk state.
+Keep both vehicles moving in stable directions. Avoid sudden lane changes, lateral jumps, or changes in vehicle identity. The UAV viewpoint must remain fixed, with no cuts or camera movement.
+________________________________________
+P3 — Trajectory-Derived
+中文
+生成一段固定无人机视角下的真实同向车辆交互序列。
+车辆A和车辆B沿大致相同的运动方向行驶。序列开始时，两车之间存在明显的纵向间距。
+随着时间推进，后方车辆的整体运动速度高于前方车辆，使两车之间的相对距离持续减小。两车运动方向基本保持平行，轨迹夹角较小，不应出现明显的横向偏移。
+这一过程应体现真实的同向逼近关系：正常跟车、间距逐渐缩短、危险程度增加，并最终进入明显的近距离冲突状态。
+所有运动必须保持平滑连续。车辆不得突然加速、消失、换道或改变身份。摄像机保持固定俯视状态。
+English
+Generate a realistic same-direction vehicle interaction sequence from a fixed aerial UAV viewpoint.
+Vehicle A and Vehicle B travel in approximately the same direction. At the beginning of the sequence, a clear longitudinal gap exists between them.
+As the sequence progresses, the following vehicle maintains a higher overall motion speed than the leading vehicle, causing their relative distance to decrease continuously. Their motion directions should remain approximately parallel, with only a small trajectory angle and no significant lateral displacement.
+The interaction should represent a realistic same-direction closing process: normal following, gradual reduction of the gap, increasing risk, and finally a clear close-range pre-conflict state.
+All motion must remain smooth and continuous. Vehicles must not suddenly accelerate, disappear, change lanes, or change identity. Keep the camera fixed in an aerial top-down position.
+________________________________________
+3. Crossing Conflict
+交叉轨迹冲突 / 路口侧向风险
+P1 — Generic
+中文
+固定无人机俯视的城市道路交叉口中，两辆车从不同方向驶向同一区域。两条车辆轨迹逐渐交叉，并形成潜在的路口碰撞风险。
+English
+In a fixed aerial UAV view of an urban intersection, two vehicles approach the same area from different directions. Their trajectories gradually cross, creating a potential intersection collision risk.
+________________________________________
+P2 — Structured
+中文
+生成一段固定无人机俯视视角下的城市路口交通视频。
+两辆车分别从不同方向接近交叉口。开始阶段，两车之间距离较远，均保持正常行驶状态。
+随着两辆车继续向交叉口中心移动，其运动路径逐渐产生空间交叉关系，两车之间的距离持续缩小。
+在序列后半段，两辆车同时接近共同的冲突区域，交通状态从正常行驶逐渐发展为明显的侧向冲突风险。
+保持道路结构和无人机视角完全稳定。两辆车的运动轨迹应连续且符合真实道路运动规律，不得出现瞬移、突然改变方向或车辆身份变化。
+English
+Generate an urban intersection traffic video from a fixed aerial UAV viewpoint.
+Two vehicles approach the intersection from different directions. At the beginning, the vehicles are well separated and both move normally.
+As both vehicles continue toward the center of the intersection, their motion paths gradually develop a spatial crossing relationship, while the distance between them continuously decreases.
+During the latter part of the sequence, both vehicles approach a shared conflict region, causing the situation to evolve from normal driving into a clear lateral conflict risk.
+Keep the road structure and UAV viewpoint completely stable. Vehicle trajectories should remain continuous and physically realistic, with no teleportation, sudden directional changes, or changes in vehicle identity.
+________________________________________
+P3 — Trajectory-Derived
+中文
+生成一段基于真实交叉运动规律的固定无人机俯视交通序列。
+车辆A和车辆B分别沿明显不同的方向运动，两条轨迹之间具有较大的方向夹角，接近垂直交叉关系。
+序列开始时，两车之间保持较大距离。随后两辆车沿各自原有轨迹持续前进，并同时逐渐接近一个共同的空间冲突点。
+随着时间推进，两车中心间距离持续下降，但两辆车均应保持各自稳定的运动方向。风险应由轨迹逐步交汇自然形成，而不是突然发生碰撞。
+序列应依次表现为正常运动、轨迹逐渐交汇、空间距离快速缩短以及明显的交叉冲突状态。
+车辆身份、尺寸及运动连续性必须保持稳定，无人机摄像机不得发生平移、旋转或缩放。
+English
+Generate a fixed aerial UAV traffic sequence following realistic crossing-motion patterns.
+Vehicle A and Vehicle B move along clearly different directions, with a relatively large angle between their trajectories, producing an approximately perpendicular crossing relationship.
+At the beginning, the vehicles are separated by a relatively large distance. They then continue along their original trajectories while progressively approaching a shared spatial conflict point.
+As time progresses, the center-to-center distance between the vehicles should continuously decrease, while both vehicles maintain stable motion directions. The risk should emerge naturally from the gradual convergence of their trajectories rather than through a sudden collision.
+The sequence should progress through normal motion, gradual trajectory convergence, rapid reduction in spatial separation, and finally a clear crossing-conflict state.
+Vehicle identities, sizes, and motion continuity must remain stable. The UAV camera must not translate, rotate, or zoom.
+________________________________________
+4. Opposite-Direction Conflict
+对向逼近冲突
+P1 — Generic
+中文
+固定无人机俯视道路场景中，两辆车从相反方向驶向彼此。两车之间的距离逐渐减小，并形成潜在的对向碰撞风险。
+English
+In a fixed aerial UAV road scene, two vehicles travel toward each other from opposite directions. The distance between them gradually decreases, creating a potential head-on conflict risk.
+________________________________________
+P2 — Structured
+中文
+生成一段固定无人机俯视视角下的对向车辆交通视频。
+开始阶段，两辆车分别位于道路的不同区域，并沿相反方向运动。
+随着时间推进，两辆车持续向彼此接近，其相对距离稳定减小。两辆车应保持各自原有运动方向，不发生突然转向。
+场景应由正常对向行驶逐渐发展为高风险近距离交互状态。
+保证车辆运动平滑连续，保持车辆身份一致，禁止车辆突然消失、位置跳变或不合理横向移动。无人机摄像机必须保持固定。
+English
+Generate an opposite-direction traffic sequence from a fixed aerial UAV viewpoint.
+At the beginning, two vehicles are located in different parts of the road and travel in opposite directions.
+As time progresses, the vehicles continuously approach each other and their relative distance steadily decreases. Both vehicles should maintain their original motion directions without sudden turning.
+The scene should evolve from normal opposite-direction travel into a high-risk close-range interaction.
+Ensure smooth and continuous motion, consistent vehicle identities, and no sudden disappearance, positional jumps, or unrealistic lateral movement. The UAV camera must remain fixed.
+________________________________________
+P3 — Trajectory-Derived
+中文
+生成一段固定无人机俯视的真实对向交互交通序列。
+车辆A与车辆B的平均运动方向基本相反，两条轨迹之间具有较大的方向夹角。
+开始阶段，两车之间具有明显空间距离。随着序列推进，两辆车沿各自轨迹持续向对方方向运动，使两车之间的距离呈连续下降趋势。
+这种风险应通过真实的相对运动逐渐形成：两车持续逼近，冲突程度不断增强，并在序列末端进入近距离危险状态。
+两辆车不得突然改变方向或位置。保持真实速度变化、连续轨迹和稳定的车辆外观。固定无人机视角，不允许镜头移动或切换。
+English
+Generate a realistic opposite-direction interaction sequence from a fixed aerial UAV viewpoint.
+Vehicle A and Vehicle B have approximately opposite average motion directions, producing a large angular difference between their trajectories.
+At the beginning, a clear spatial separation exists between the two vehicles. As the sequence progresses, both vehicles continue along their respective paths toward each other, causing their relative distance to decrease continuously.
+The risk should emerge gradually through realistic relative motion: continuous approaching, increasing conflict intensity, and finally a close-range dangerous state near the end of the sequence.
+Neither vehicle should suddenly change direction or position. Preserve realistic speed variation, continuous trajectories, and stable vehicle appearance. Keep the UAV viewpoint fixed with no camera movement or scene transition.
+________________________________________
+5. Oblique Conflict
+斜向汇聚冲突
+P1 — Generic
+中文
+固定无人机俯视交通场景中，两辆车沿不同的斜向轨迹运动。随着车辆继续行驶，两条运动路径逐渐靠近并形成潜在交通冲突。
+English
+In a fixed aerial UAV traffic scene, two vehicles travel along different oblique trajectories. As they continue moving, their paths gradually converge and form a potential traffic conflict.
+________________________________________
+P2 — Structured
+中文
+生成一段固定无人机俯视视角下的真实交通交互视频。
+两辆车分别沿不同方向和不同斜率的轨迹运动。开始阶段，两车之间距离较远，各自保持正常运动。
+随着时间推进，两条轨迹逐渐汇聚，两辆车的空间距离不断减小。
+在序列后半段，两车进入明显的近距离交互区域，形成越来越强的交通冲突风险。
+保持两条轨迹连续和平滑，不允许车辆突然转弯、横向跳跃或改变身份。保持固定无人机视角及稳定道路背景。
+English
+Generate a realistic traffic interaction video from a fixed aerial UAV viewpoint.
+Two vehicles move along trajectories with different directions and oblique orientations. At the beginning, they are spatially separated and each vehicle follows normal motion.
+As time progresses, their trajectories gradually converge and the spatial distance between the vehicles continuously decreases.
+During the latter part of the sequence, the vehicles enter a clear close-range interaction region, resulting in an increasingly strong traffic conflict risk.
+Keep both trajectories continuous and smooth. Do not allow sudden turning, lateral jumps, or changes in vehicle identity. Maintain a fixed UAV viewpoint and a stable road background.
+________________________________________
+P3 — Trajectory-Derived
+中文
+生成一段基于真实斜向汇聚运动特征的固定无人机俯视交通序列。
+车辆A和车辆B沿不同但非完全垂直的方向运动，两条轨迹具有明显夹角，并随着时间逐渐向同一局部区域汇聚。
+开始阶段，两辆车之间保持较大距离。随后两车继续沿原有路径运动，其中心间距逐渐减小。
+风险状态应由轨迹逐步汇聚自然产生，而不是通过突然改变运动方向制造。随着车辆接近，两车的空间交互不断增强，最终形成明显的近距离冲突状态。
+要求运动过程连续、平滑并符合真实交通动力学。不得出现车辆消失、形状变化、身份替换或不合理轨迹跳跃。无人机摄像机必须始终保持固定。
+English
+Generate a fixed aerial UAV traffic sequence based on realistic oblique-convergence motion patterns.
+Vehicle A and Vehicle B move in different but not fully perpendicular directions. Their trajectories form a clear angular relationship and gradually converge toward the same local region over time.
+At the beginning, the vehicles remain relatively far apart. They then continue along their original paths while the center-to-center distance between them gradually decreases.
+The risky state should emerge naturally through progressive trajectory convergence rather than through sudden directional changes. As the vehicles approach, their spatial interaction should intensify until a clear close-range conflict state develops.
+The motion process must remain continuous, smooth, and physically plausible. Do not allow vehicle disappearance, shape changes, identity replacement, or unrealistic trajectory jumps. The UAV camera must remain completely fixed throughout the sequence.
+
