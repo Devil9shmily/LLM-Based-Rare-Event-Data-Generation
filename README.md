@@ -4,7 +4,6 @@ Anonymous supplementary research materials. This repository includes the generat
 
 ## Contents
 - `data/generated/`: six original multi-vehicle JSON files, 500 sequences per MNS/SDC/CC (1,500 total).
-- `data/sdc_comparison/`: three 500-sequence SDC comparison inputs. Gao-style and PI-TSTR-style are method-inspired reconstructions, **not** official datasets, exact reproductions or raw external LLM API outputs. See the preserved provenance note in `results/baseline_construction/`.
 - `analysis/`: historical real-data prior statistics script, with configurable paths and train-only default for this release.
 - `prompts/`: original bilingual video-oriented notes and clearly labelled reconstructed trajectory/feedback templates.
 - `quality/`: historical core-pair validator and translated Gemini checklist.
